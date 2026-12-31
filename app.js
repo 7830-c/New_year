@@ -377,9 +377,12 @@
   }
 
   /* Background MP3 (soft volume) + countdown tick & firecracker pops */
+  /* Background MP3 (soft volume) mixed cleanly with countdown ticks & firecracker bursts */
   let sfxCtx = null;
+  let noiseBuf = null;
   let audioMuted = false;
   const BG_MUSIC_VOLUME = 0.09;
+  const BG_MUSIC_VOLUME = 0.1;
 
   if (bgMusic) {
     bgMusic.volume = BG_MUSIC_VOLUME;
@@ -413,6 +416,13 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       sfxCtx = new AC();
+      // Pre-build reusable noise buffer for crisp zero-lag firecrackers on mobile
+      const len = Math.floor(sfxCtx.sampleRate * 0.45);
+      noiseBuf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
     }
     if (sfxCtx.state === 'suspended') {
       sfxCtx.resume().catch(() => {});
@@ -421,6 +431,7 @@
   }
 
   function sfxCountdownTick(digit) {
+  function runWithSfx(fn) {
     if (audioMuted) return;
     const ctx = unlockSfx();
     if (!ctx || ctx.state !== 'running') return;
@@ -438,6 +449,44 @@
     gain.connect(ctx.destination);
     osc.start(t0);
     osc.stop(t0 + 0.18);
+    if (!ctx) return;
+    if (ctx.state === 'running') {
+      fn(ctx);
+    } else if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        if (!audioMuted && ctx.state === 'running') fn(ctx);
+      }).catch(() => {});
+    }
+  }
+
+  function sfxCountdownTick(digit) {
+    runWithSfx((ctx) => {
+      const t0 = ctx.currentTime;
+      const freq = digit === 1 ? 880 : 620;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const oGain = ctx.createGain();
+      osc.type = 'triangle';
+      overtone.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.94, t0 + 0.22);
+      overtone.frequency.setValueAtTime(freq * 2, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.24, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      oGain.gain.setValueAtTime(0.0001, t0);
+      oGain.gain.linearRampToValueAtTime(0.08, t0 + 0.01);
+      oGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc.connect(gain);
+      overtone.connect(oGain);
+      gain.connect(ctx.destination);
+      oGain.connect(ctx.destination);
+      osc.start(t0);
+      overtone.start(t0);
+      osc.stop(t0 + 0.26);
+      overtone.stop(t0 + 0.16);
+    });
   }
 
   function sfxFirecracker() {
@@ -464,6 +513,59 @@
     filter.connect(gain);
     gain.connect(ctx.destination);
     src.start(t0);
+    runWithSfx((ctx) => {
+      if (!noiseBuf) return;
+      const t0 = ctx.currentTime;
+
+      // 1. Soft deep boom thump
+      const boomOsc = ctx.createOscillator();
+      const boomGain = ctx.createGain();
+      boomOsc.type = 'sine';
+      boomOsc.frequency.setValueAtTime(115 + Math.random() * 25, t0);
+      boomOsc.frequency.exponentialRampToValueAtTime(36, t0 + 0.26);
+      boomGain.gain.setValueAtTime(0.0001, t0);
+      boomGain.gain.linearRampToValueAtTime(0.22, t0 + 0.015);
+      boomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+      boomOsc.connect(boomGain);
+      boomGain.connect(ctx.destination);
+      boomOsc.start(t0);
+      boomOsc.stop(t0 + 0.3);
+
+      // 2. Crisp burst crackle
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100 + Math.random() * 900;
+      filter.Q.value = 0.8;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.2, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t0);
+      src.stop(t0 + 0.34);
+
+      // 3. Delayed mini-crackle sparkle tails
+      for (let k = 0; k < 2; k++) {
+        const dt = 0.12 + Math.random() * 0.18;
+        const cSrc = ctx.createBufferSource();
+        cSrc.buffer = noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 2600 + Math.random() * 1400;
+        const cGain = ctx.createGain();
+        cGain.gain.setValueAtTime(0.0001, t0 + dt);
+        cGain.gain.linearRampToValueAtTime(0.11, t0 + dt + 0.008);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.07);
+        cSrc.connect(hp);
+        hp.connect(cGain);
+        cGain.connect(ctx.destination);
+        cSrc.start(t0 + dt);
+        cSrc.stop(t0 + dt + 0.08);
+      }
+    });
   }
 
   /* =====================================================================
@@ -1000,6 +1102,8 @@
       spawnSealPetalBurst();
     }
 
+    // Mix background music.mp3 + celebratory firecrackers simultaneously!
+    tryPlayBgMusic();
     startFireworks(true);
 
     const t1 = setTimeout(() => {
