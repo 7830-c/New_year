@@ -87,6 +87,7 @@
   let selectedTheme = 'emerald';
   let localPhotoDataUrl = '';
   let isSharedRecipient = false;
+  let awaitingOpenTap = false;
   let targetTimestamp = 0;
   let simOffsetMs = 0;
   let countdownInterval = null;
@@ -135,6 +136,8 @@
   const infoSealed = document.getElementById('info-sealed');
   const infoCountdown = document.getElementById('info-countdown');
   const infoFinal = document.getElementById('info-final');
+  const infoReady = document.getElementById('info-ready');
+  const btnOpenNow = document.getElementById('btn-open-now');
   const shareRecipientName = document.getElementById('share-recipient-name');
   const btnCopyLink = document.getElementById('btn-copy-link');
   const btnShareLink = document.getElementById('btn-share-link');
@@ -376,12 +379,10 @@
     return `${base}#l=${encodeLetter(payload)}`;
   }
 
-  /* Background MP3 (soft volume) + countdown tick & firecracker pops */
   /* Background MP3 (soft volume) mixed cleanly with countdown ticks & firecracker bursts */
   let sfxCtx = null;
   let noiseBuf = null;
   let audioMuted = false;
-  const BG_MUSIC_VOLUME = 0.09;
   const BG_MUSIC_VOLUME = 0.1;
 
   if (bgMusic) {
@@ -430,25 +431,9 @@
     return sfxCtx;
   }
 
-  function sfxCountdownTick(digit) {
   function runWithSfx(fn) {
     if (audioMuted) return;
     const ctx = unlockSfx();
-    if (!ctx || ctx.state !== 'running') return;
-    const t0 = ctx.currentTime;
-    const freq = digit === 1 ? 740 : 560;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.9, t0 + 0.14);
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(0.11, t0 + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + 0.18);
     if (!ctx) return;
     if (ctx.state === 'running') {
       fn(ctx);
@@ -490,29 +475,6 @@
   }
 
   function sfxFirecracker() {
-    if (audioMuted) return;
-    const ctx = unlockSfx();
-    if (!ctx || ctx.state !== 'running') return;
-    const t0 = ctx.currentTime;
-    const len = Math.floor(ctx.sampleRate * 0.2);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 280 + Math.random() * 580;
-    filter.Q.value = 1.1;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.095, t0);
-    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(t0);
     runWithSfx((ctx) => {
       if (!noiseBuf) return;
       const t0 = ctx.currentTime;
@@ -738,6 +700,7 @@
     });
     if (btnSound) btnSound.hidden = name === 'composer';
     if (name === 'composer') {
+      document.documentElement.classList.remove('is-shared-link');
       pauseBgMusic();
       topbarLeft.textContent = 'Write a letter';
       topbarLeft.classList.remove('is-hidden');
@@ -938,6 +901,7 @@
     envelopeBtn.style.setProperty('--tilt-x', '0deg');
     envelopeBtn.style.setProperty('--tilt-y', '0deg');
     finalStageActive = false;
+    awaitingOpenTap = false;
     lastFinalDigit = null;
     revealTriggered = false;
     stopFireworks();
@@ -952,6 +916,7 @@
     infoSealed.hidden = false;
     infoCountdown.hidden = true;
     infoFinal.hidden = true;
+    if (infoReady) infoReady.hidden = true;
     waitingHintEl.style.opacity = '0';
     previewBar.hidden = true;
     showView('envelope');
@@ -969,6 +934,8 @@
     infoSealed.hidden = true;
     infoCountdown.hidden = false;
     infoFinal.hidden = true;
+    if (infoReady) infoReady.hidden = true;
+    waitingHintEl.textContent = 'tap anywhere for music & sparks';
     waitingHintEl.style.opacity = '1';
     previewBar.hidden = isSharedRecipient;
 
@@ -1045,6 +1012,10 @@
     if (revealTriggered || !currentLetter) return;
 
     const remaining = targetTimestamp - nowMs();
+    if (awaitingOpenTap) {
+      startPostMidnightCountdownWithAudio();
+      return;
+    }
     if (remaining <= 0 || isPostMidnightIntro) {
       stopCountdownLoop();
       revealTriggered = true;
@@ -1070,11 +1041,39 @@
   }
 
   function openPostMidnightIntro() {
-    // Timer has already passed: show the sealed envelope with a quick 3-2-1 countdown -> Happy New Year 2027 -> letter
+    // Show sealed envelope with a "Tap to open" button first — this guarantees mobile browsers
+    // unlock music.mp3 + 3-2-1 countdown ticks + firecracker pops cleanly on the user's tap!
+    stopCountdownLoop();
+    resetEnvelopeVisuals();
     isPostMidnightIntro = true;
+    awaitingOpenTap = true;
+    applyTheme(currentLetter.theme || 'emerald');
+    recipientNameEl.textContent = currentLetter.to;
+    infoSealed.hidden = true;
+    infoCountdown.hidden = true;
+    infoFinal.hidden = true;
+    if (infoReady) infoReady.hidden = false;
+    waitingHintEl.style.opacity = '0';
+    previewBar.hidden = isSharedRecipient;
+    if (sealAura) sealAura.style.setProperty('--aura-opacity', '0.88');
+    showView('envelope');
+    updateClockHeader();
+    updateSealClockHands(0);
+  }
+
+  function startPostMidnightCountdownWithAudio() {
+    if (!awaitingOpenTap) return;
+    awaitingOpenTap = false;
+    unlockSfx();
+    tryPlayBgMusic();
     targetTimestamp = nowMs() + 3350;
     simOffsetMs = 0;
-    openWaitingView();
+    if (infoReady) infoReady.hidden = true;
+    infoFinal.hidden = false;
+    finalStageActive = true;
+    envelopeBtn.classList.add('is-final-pulse');
+    tickCountdown();
+    countdownInterval = setInterval(tickCountdown, 120);
   }
 
   function startTestMidnightCountdown() {
@@ -1521,6 +1520,13 @@
           unlockSfx();
           tryPlayBgMusic();
         }
+      });
+    }
+
+    if (btnOpenNow) {
+      btnOpenNow.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startPostMidnightCountdownWithAudio();
       });
     }
 
