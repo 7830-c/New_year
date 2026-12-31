@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A Letter for You — Opens at Midnight</title>
+  <meta name="description" content="A sealed New Year letter that won't open until midnight." />
+  <meta property="og:title" content="A Letter for You" />
+  <meta property="og:description" content="Sealed until midnight. Don't try to peek." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0d1e20" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+</head>
+<body data-theme="emerald">
+  <!-- Hidden SVG filters & theme gradients -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="paper-rough-edge" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045 0.14" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="3" seed="11" result="grain" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.09 0" in="grain" result="tinted" />
+        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
+      </filter>
+      <filter id="wood-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.006" numOctaves="3" seed="23" result="w" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.22  0 0 0 0 0.21  0 0 0 0.34 0" in="w" />
+      </filter>
+      <filter id="wax-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="1" dy="5" stdDeviation="5" flood-color="#140403" flood-opacity="0.52" />
+      </filter>
+
+      <!-- Wax seal gradients (updated dynamically per theme) -->
+      <radialGradient id="wax-grad" cx="35%" cy="28%" r="72%">
+        <stop id="wax-stop-0" offset="0%" stop-color="#c94335" />
+        <stop id="wax-stop-1" offset="42%" stop-color="#a52a1f" />
+        <stop id="wax-stop-2" offset="78%" stop-color="#7c1c15" />
+        <stop id="wax-stop-3" offset="100%" stop-color="#5d120d" />
+      </radialGradient>
+      <radialGradient id="wax-inner-grad" cx="42%" cy="38%" r="65%">
+        <stop id="wax-in-0" offset="0%" stop-color="#8b2118" />
+        <stop id="wax-in-1" offset="75%" stop-color="#a62c22" />
+        <stop id="wax-in-2" offset="100%" stop-color="#6b1610" />
+      </radialGradient>
+
+      <!-- Envelope paper gradients -->
+      <linearGradient id="env-back" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6efe0" />
+        <stop offset="55%" stop-color="#ece1c9" />
+        <stop offset="100%" stop-color="#dacfb4" />
+      </linearGradient>
+      <linearGradient id="env-left" x1="0%" y1="0%" x2="100%" y2="55%">
+        <stop offset="0%" stop-color="#f7f1e3" />
+        <stop offset="75%" stop-color="#e9ddc3" />
+        <stop offset="100%" stop-color="#d9cbb0" />
+      </linearGradient>
+      <linearGradient id="env-right" x1="100%" y1="0%" x2="0%" y2="55%">
+        <stop offset="0%" stop-color="#efe5ce" />
+        <stop offset="75%" stop-color="#e3d6b9" />
+        <stop offset="100%" stop-color="#d1c2a5" />
+      </linearGradient>
+      <linearGradient id="env-bottom" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#f3ead5" />
+        <stop offset="65%" stop-color="#e6d9be" />
+        <stop offset="100%" stop-color="#d6c7a9" />
+      </linearGradient>
+      <linearGradient id="env-top" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#fbf6ea" />
+        <stop offset="68%" stop-color="#f0e6d0" />
+        <stop offset="100%" stop-color="#e0d3b6" />
+      </linearGradient>
+
+      <!-- Ribbon gradient (updated dynamically per theme) -->
+      <linearGradient id="ribbon-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop id="rib-stop-0" offset="0%" stop-color="#538f8f" />
+        <stop id="rib-stop-1" offset="18%" stop-color="#3a7576" />
+        <stop id="rib-stop-2" offset="52%" stop-color="#2c6062" />
+        <stop id="rib-stop-3" offset="85%" stop-color="#3a7273" />
+        <stop id="rib-stop-4" offset="100%" stop-color="#204a4c" />
+      </linearGradient>
+
+      <linearGradient id="leaf-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#557d6e" />
+        <stop offset="100%" stop-color="#26473d" />
+      </linearGradient>
+      <linearGradient id="leaf-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6d9682" />
+        <stop offset="100%" stop-color="#32594c" />
+      </linearGradient>
+      <radialGradient id="flower-petal" cx="50%" cy="68%" r="62%">
+        <stop offset="0%" stop-color="#e9e0c7" />
+        <stop offset="45%" stop-color="#f8f4e8" />
+        <stop offset="100%" stop-color="#fffdf8" />
+      </radialGradient>
+      <radialGradient id="flower-center" cx="40%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#f6da8a" />
+        <stop offset="65%" stop-color="#c9963a" />
+        <stop offset="100%" stop-color="#875d1c" />
+      </radialGradient>
+      <linearGradient id="flap-shadow-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#2a1f12" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#2a1f12" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Textured dark wood desk background -->
+  <div class="wood-backdrop" aria-hidden="true">
+    <div class="wood-planks"></div>
+    <div class="wood-grain-layer"></div>
+    <div class="ambient-glow"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Drifting golden candlelight motes, tap sparks & floating petals -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-screen fireworks canvas -->
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal top bar -->
+  <header class="top-bar">
+    <span id="topbar-left" class="topbar-left">Write a letter</span>
+    <span id="topbar-right" class="topbar-right">Thu 31 Dec 11:22 PM</span>
+  </header>
+
+  <main class="stage">
+    <!-- VIEW 1: COMPOSER (WRITE A LETTER) -->
+    <section id="view-composer" class="view view-composer is-active" aria-label="Write a New Year letter">
+      <div class="parchment-shell composer-shell">
+        <div class="parchment-edge" aria-hidden="true"></div>
+        <div class="parchment-body composer-body">
+          <h1 class="composer-title">Write a letter they can’t open until midnight</h1>
+
+          <form id="letter-form" autocomplete="off">
+            <div class="field-row">
+              <div class="field-group">
+                <label for="input-to" class="field-label">To</label>
+                <input
+                  id="input-to"
+                  type="text"
+                  class="hand-input"
+                  placeholder="their name"
+                  maxlength="40"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="input-from" class="field-label">From</label>
+                <input
+                  id="input-from"
+                  type="text"
+                  class="hand-input"
+                  placeholder="your name"
+                  maxlength="40"
+                />
+              </div>
+            </div>
+
+            <div class="field-group field-letter">
+              <div class="label-row">
+                <label for="input-message" class="field-label">Your letter</label>
+                <button type="button" id="toggle-ideas" class="inline-chip">
+                  need inspiration?
+                </button>
+              </div>
+
+              <!-- One-click note inspiration shelf -->
+              <div id="ideas-drawer" class="ideas-drawer" hidden>
+                <div class="idea-tabs" role="tablist" aria-label="Letter style suggestions">
+                  <button type="button" class="idea-pill is-selected" data-idea="romantic">Romantic</button>
+                  <button type="button" class="idea-pill" data-idea="cozy">Sweet &amp; Cozy</button>
+                  <button type="button" class="idea-pill" data-idea="playful">Playful</button>
+                  <button type="button" class="idea-pill" data-idea="distance">Long-Distance</button>
+                </div>
+                <p id="idea-preview" class="idea-preview"></p>
+                <button type="button" id="btn-use-idea" class="subtle-link">use this note &amp; customize</button>
+              </div>
+
+              <textarea
+                id="input-message"
+                class="hand-textarea"
+                rows="3"
+                placeholder="the thing you want them to read first"
+                maxlength="1200"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Subtle expandable toggles -->
+            <div class="composer-toggles">
+              <button type="button" id="toggle-timing" class="subtle-link">
+                Opens at midnight · Jan 1, 2027 (change)
+              </button>
+              <button type="button" id="toggle-extras" class="extras-toggle-btn">
+                ✨ make it extra special
+              </button>
+            </div>
+
+            <div id="timing-drawer" class="timing-drawer" hidden>
+              <label class="timing-label" for="input-unlock">Unlock date &amp; time</label>
+              <input id="input-unlock" type="datetime-local" class="timing-input" />
+              <label class="timing-check">
+                <input id="input-local-tz" type="checkbox" checked />
+                <span>Unlock in their local midnight</span>
+              </label>
+            </div>
+
+            <div id="extras-drawer" class="extras-drawer" hidden>
+              <div class="extras-row">
+                <span class="timing-label">Choose your mood</span>
+                <div class="theme-swatches" role="radiogroup" aria-label="Envelope theme">
+                  <button type="button" class="swatch swatch-card-emerald is-active" data-theme-choice="emerald" aria-label="Emerald and crimson" title="Emerald &amp; Crimson">
+                    <span class="swatch-preview swatch-prev-emerald">
+                      <span class="swatch-seal swatch-crimson"></span>
+                    </span>
+                    <span class="swatch-name">Emerald</span>
+                  </button>
+                  <button type="button" class="swatch swatch-card-rose" data-theme-choice="rose" aria-label="Midnight rose" title="Midnight Rose">
+                    <span class="swatch-preview swatch-prev-rose">
+                      <span class="swatch-seal swatch-rose"></span>
+                    </span>
+                    <span class="swatch-name">Rose</span>
+                  </button>
+                  <button type="button" class="swatch swatch-card-starlight" data-theme-choice="starlight" aria-label="Starlight navy" title="Starlight Navy">
+                    <span class="swatch-preview swatch-prev-starlight">
+                      <span class="swatch-seal swatch-gold"></span>
+                    </span>
+                    <span class="swatch-name">Starlight</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="extras-row">
+                <label class="timing-label" for="input-whisper">Short line under “Happy New Year 2027”</label>
+                <input
+                  id="input-whisper"
+                  type="text"
+                  class="extra-input"
+                  placeholder="here’s to every quiet moment with you."
+                  maxlength="80"
+                />
+              </div>
+
+              <div class="extras-row">
+                <label class="timing-label" for="input-photo-url">Optional memory photo (Polaroid)</label>
+                <div class="photo-inputs">
+                  <input
+                    id="input-photo-url"
+                    type="url"
+                    class="extra-input"
+                    placeholder="paste a public image URL"
+                  />
+                  <label class="file-pill">
+                    <span>pick photo</span>
+                    <input id="input-photo-file" type="file" accept="image/*" hidden />
+                  </label>
+                </div>
+                <input
+                  id="input-photo-caption"
+                  type="text"
+                  class="extra-input"
+                  placeholder="polaroid caption (e.g., my favorite photo of us)"
+                  maxlength="60"
+                />
+                <span id="photo-note" class="photo-note" hidden></span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-seal" class="seal-btn">
+              <span>Seal it</span>
+            </button>
+
+            <div class="composer-footer-links">
+              <button type="button" id="btn-preview-sample" class="subtle-link">
+                preview example
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SEALED ENVELOPE / COUNTDOWN / 3-2-1 -->
+    <section id="view-envelope" class="view view-envelope" aria-label="Sealed letter countdown">
+      <div class="envelope-layout">
+        <!-- Envelope artwork with prominent title centered just above -->
+        <div class="envelope-stage">
+          <div id="envelope-heading" class="envelope-heading">
+            <span class="envelope-kicker">
+              <span class="kicker-rule" aria-hidden="true"></span>
+              <span>A letter for</span>
+              <span class="kicker-rule" aria-hidden="true"></span>
+            </span>
+            <h2 id="recipient-name" class="envelope-recipient">Claire</h2>
+          </div>
+          <div class="seal-aura" aria-hidden="true"></div>
+          <button
+            type="button"
+            id="envelope-btn"
+            class="envelope-btn"
+            aria-label="Try to open sealed envelope"
+          >
+            <div class="envelope-shadow" aria-hidden="true"></div>
+            <svg class="envelope-svg" viewBox="0 0 540 360" role="img" aria-label="Cream envelope sealed with a wax clock stamp and white blossoms">
+              <!-- Outer cream body -->
+              <rect x="10" y="10" width="520" height="340" rx="4" fill="url(#env-back)" />
+
+              <!-- Left inner flap -->
+              <polygon points="10,10 272,186 10,350" fill="url(#env-left)" />
+              <polyline points="10,10 272,186 10,350" fill="none" stroke="rgba(120,98,68,0.16)" stroke-width="1.2" />
+
+              <!-- Right inner flap -->
+              <polygon points="530,10 268,186 530,350" fill="url(#env-right)" />
+              <polyline points="530,10 268,186 530,350" fill="none" stroke="rgba(120,98,68,0.16)" stroke-width="1.2" />
+
+              <!-- Bottom flap -->
+              <polygon points="10,350 270,174 530,350" fill="url(#env-bottom)" />
+              <polyline points="10,350 270,174 530,350" fill="none" stroke="rgba(110,88,58,0.2)" stroke-width="1.2" />
+
+              <!-- Soft shadow under top flap -->
+              <polygon points="10,10 270,212 530,10 530,16 270,218 10,16" fill="url(#flap-shadow-grad)" opacity="0.65" />
+
+              <!-- Top triangular flap -->
+              <g class="env-top-flap">
+                <polygon points="10,10 530,10 270,206" fill="url(#env-top)" />
+                <polyline points="10,10 270,206 530,10" fill="none" stroke="rgba(115,93,64,0.24)" stroke-width="1.4" />
+                <line x1="12" y1="12" x2="528" y2="12" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+              </g>
+
+              <!-- Subtle paper fiber overlay on envelope -->
+              <rect x="10" y="10" width="520" height="340" rx="4" filter="url(#paper-grain)" opacity="0.65" pointer-events="none" />
+              <rect x="10" y="10" width="520" height="340" rx="4" fill="none" stroke="rgba(255,252,244,0.35)" stroke-width="1" pointer-events="none" />
+
+              <!-- Satin ribbon -->
+              <g class="env-ribbon">
+                <rect x="10" y="182" width="520" height="19" fill="rgba(18,22,22,0.24)" />
+                <rect x="10" y="176" width="520" height="20" fill="url(#ribbon-grad)" />
+                <line x1="10" y1="179" x2="530" y2="179" stroke="rgba(255,244,230,0.3)" stroke-width="0.9" stroke-dasharray="4 3" />
+                <line x1="10" y1="193" x2="530" y2="193" stroke="rgba(16,24,26,0.4)" stroke-width="0.9" stroke-dasharray="4 3" />
+              </g>
+
+              <!-- Botanical sprigs -->
+              <g class="env-botanicals" filter="url(#wax-shadow)">
+                <!-- Left stems -->
+                <path d="M250,192 C210,206 168,216 112,232" fill="none" stroke="#2c5347" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M214,205 C186,192 162,184 134,174" fill="none" stroke="#315a4d" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M188,212 C170,228 156,244 132,262" fill="none" stroke="#2b4f44" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Left leaves -->
+                <path d="M112,232 C100,226 90,231 82,239 C95,244 106,241 112,232 Z" fill="url(#leaf-dark)" />
+                <path d="M138,224 C122,213 108,212 96,218 C110,227 124,230 138,224 Z" fill="url(#leaf-mid)" />
+                <path d="M150,226 C140,242 138,255 142,266 C155,257 159,243 150,226 Z" fill="url(#leaf-dark)" />
+                <path d="M174,216 C164,234 166,248 175,260 C184,246 186,231 174,216 Z" fill="url(#leaf-mid)" />
+                <path d="M168,187 C153,174 140,171 128,176 C140,188 154,193 168,187 Z" fill="url(#leaf-dark)" />
+                <path d="M204,204 C194,185 182,175 168,174 C174,191 187,204 204,204 Z" fill="url(#leaf-mid)" />
+                <path d="M214,220 C197,232 189,246 188,260 C206,253 218,240 214,220 Z" fill="url(#leaf-dark)" />
+
+                <!-- Right stems -->
+                <path d="M294,180 C334,160 374,142 422,120" fill="none" stroke="#2c5347" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M342,158 C372,156 394,158 418,162" fill="none" stroke="#315a4d" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Right leaves -->
+                <path d="M422,120 C432,107 432,96 426,86 C414,96 413,109 422,120 Z" fill="url(#leaf-mid)" />
+                <path d="M398,130 C412,123 426,123 438,128 C425,137 411,139 398,130 Z" fill="url(#leaf-dark)" />
+                <path d="M372,144 C370,126 376,112 387,101 C393,118 389,134 372,144 Z" fill="url(#leaf-mid)" />
+                <path d="M348,154 C339,137 338,122 346,110 C357,123 360,138 348,154 Z" fill="url(#leaf-dark)" />
+                <path d="M362,158 C376,169 391,173 406,171 C396,158 380,152 362,158 Z" fill="url(#leaf-mid)" />
+                <path d="M332,166 C340,183 351,192 365,194 C362,178 350,167 332,166 Z" fill="url(#leaf-dark)" />
+
+                <!-- Delicate 5-petal white flowers (left cluster) -->
+                <g transform="translate(155,204) rotate(-18) scale(0.95)">
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.5" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.5" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.5" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.5" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.5" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="4.2" fill="url(#flower-center)" />
+                </g>
+                <g transform="translate(194,234) rotate(14) scale(1.06)">
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="4.4" fill="url(#flower-center)" />
+                </g>
+                <g transform="translate(132,238) rotate(32) scale(0.76)">
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.2" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.2" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.2" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.2" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.2" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="4" fill="url(#flower-center)" />
+                </g>
+
+                <!-- Delicate 5-petal white flowers (right cluster) -->
+                <g transform="translate(342,163) rotate(12) scale(1.12)">
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.6" ry="9.8" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="4.3" fill="url(#flower-center)" />
+                </g>
+                <g transform="translate(384,132) rotate(-25) scale(0.9)">
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.4" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.4" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.4" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.4" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9.4" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="4" fill="url(#flower-center)" />
+                </g>
+                <g transform="translate(402,158) rotate(40) scale(0.66)">
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9" fill="url(#flower-petal)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9" fill="url(#flower-petal)" transform="rotate(72)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9" fill="url(#flower-petal)" transform="rotate(144)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9" fill="url(#flower-petal)" transform="rotate(216)" />
+                  <ellipse cx="0" cy="-11" rx="5.5" ry="9" fill="url(#flower-petal)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="3.8" fill="url(#flower-center)" />
+                </g>
+              </g>
+
+              <!-- Glossy wax seal -->
+              <g transform="translate(270, 186)">
+                <g class="wax-seal" filter="url(#wax-shadow)">
+                  <path
+                    class="wax-body"
+                    d="M-56,-4 C-57,-34 -37,-56 -5,-58 C24,-60 51,-41 55,-11 C59,19 45,48 16,56 C-12,64 -43,49 -53,23 C-56,14 -56,5 -56,-4 Z"
+                    fill="url(#wax-grad)"
+                  />
+                  <path
+                    d="M-47,-7 C-47,-31 -29,-49 -4,-50 C17,-51 35,-39 42,-23"
+                    fill="none"
+                    stroke="rgba(255,210,190,0.34)"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="0" cy="0" r="41" fill="url(#wax-inner-grad)" stroke="rgba(45,10,8,0.5)" stroke-width="2.6" />
+                  <circle cx="0" cy="0" r="37.5" fill="none" stroke="rgba(255,190,165,0.24)" stroke-width="1" />
+
+                  <!-- Embossed clock emblem -->
+                  <g class="seal-clock">
+                    <circle cx="0" cy="0" r="24" fill="none" stroke="#f5d9b5" stroke-width="2.2" opacity="0.86" />
+                    <line x1="0" y1="-20" x2="0" y2="-16.5" stroke="#f5d9b5" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+                    <line x1="0" y1="16.5" x2="0" y2="20" stroke="#f5d9b5" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+                    <line x1="-20" y1="0" x2="-16.5" y2="0" stroke="#f5d9b5" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+                    <line x1="16.5" y1="0" x2="20" y2="0" stroke="#f5d9b5" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+                    <line id="seal-hand-hour" x1="0" y1="0" x2="0" y2="-10" stroke="#fce6c8" stroke-width="2.4" stroke-linecap="round" />
+                    <line id="seal-hand-min" x1="0" y1="0" x2="0" y2="-15" stroke="#fce6c8" stroke-width="1.8" stroke-linecap="round" />
+                    <circle cx="0" cy="0" r="2.6" fill="#fce6c8" />
+                  </g>
+
+                  <ellipse cx="-22" cy="-28" rx="14" ry="5.5" transform="rotate(-32 -22 -28)" fill="rgba(255,228,210,0.3)" />
+
+                  <path
+                    class="wax-crack"
+                    d="M-6,-54 L2,-28 L-9,-5 L6,18 L-4,55 M2,-28 L24,-14 M-9,-5 L-29,8"
+                    fill="none"
+                    stroke="#3b0b07"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </g>
+            </svg>
+            <span class="seal-hint-ring" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Right column: dynamic state panel -->
+        <div class="envelope-info">
+          <!-- Mode A: Just sealed confirmation -->
+          <div id="info-sealed" class="info-panel" hidden>
+            <p class="sealed-word">sealed.</p>
+            <div class="share-card">
+              <p class="share-caption">Send this secret link to <span id="share-recipient-name">them</span> — it won’t open until midnight.</p>
+              <div class="share-actions">
+                <button type="button" id="btn-copy-link" class="seal-btn seal-btn-sm">
+                  <span>Copy link</span>
+                </button>
+                <button type="button" id="btn-share-link" class="ghost-btn">
+                  Share
+                </button>
+              </div>
+              <div class="share-secondary">
+                <button type="button" id="btn-open-waiting" class="subtle-link">open waiting screen</button>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <button type="button" id="btn-test-midnight-sealed" class="subtle-link">test midnight (6s)</button>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <button type="button" id="btn-edit-letter" class="subtle-link">edit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B: Locked countdown -->
+          <div id="info-countdown" class="info-panel">
+            <p class="countdown-eyebrow">countdown to midnight</p>
+            <p id="countdown-timer" class="info-timer" aria-live="polite">00:00:41</p>
+            <div class="timer-divider" aria-hidden="true"></div>
+            <p id="countdown-label" class="info-sub">opens at midnight</p>
+            <p id="tease-message" class="tease-message" aria-live="polite"></p>
+          </div>
+
+          <!-- Mode C: Final 3-2-1 countdown -->
+          <div id="info-final" class="info-panel" hidden>
+            <span id="final-digit" class="final-digit">3</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="waiting-hint" class="waiting-hint" aria-hidden="true">tap anywhere for sparks</p>
+
+      <!-- Discreet bottom controls (only visible in creator/preview mode) -->
+      <div id="preview-bar" class="preview-bar" hidden>
+        <button type="button" id="btn-test-midnight" class="subtle-chip">test midnight (6s)</button>
+        <button type="button" id="btn-back-compose" class="subtle-chip">write another</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MIDNIGHT HAPPY NEW YEAR REVEAL -->
+    <section id="view-midnight" class="view view-midnight" aria-label="New Year celebration">
+      <p class="midnight-greeting">
+        <span class="midnight-rule" aria-hidden="true"></span>
+        <span>Happy New Year</span>
+        <span class="midnight-rule" aria-hidden="true"></span>
+      </p>
+      <h2 id="midnight-year" class="midnight-year">2027</h2>
+      <p id="midnight-whisper" class="midnight-whisper"></p>
+    </section>
+
+    <!-- VIEW 4: REVEALED HANDWRITTEN LETTER -->
+    <section id="view-letter" class="view view-letter" aria-label="Your unlocked letter">
+      <div class="letter-showcase">
+        <article class="parchment-shell letter-shell">
+          <div class="parchment-edge" aria-hidden="true"></div>
+          <div class="parchment-body letter-body">
+            <p id="letter-greeting" class="letter-greeting ink-line">Claire,</p>
+            <div id="letter-content" class="letter-content"></div>
+            <p id="letter-signature" class="letter-signature ink-line">Leo</p>
+            <p id="letter-ps" class="letter-ps ink-line"></p>
+          </div>
+        </article>
+
+        <!-- Optional tilted Polaroid memory photo -->
+        <figure id="letter-polaroid" class="polaroid-card" hidden>
+          <div class="polaroid-tape" aria-hidden="true"></div>
+          <div class="polaroid-frame">
+            <img id="polaroid-img" alt="Memory photo" />
+          </div>
+          <figcaption id="polaroid-caption" class="polaroid-caption"></figcaption>
+        </figure>
+      </div>
+
+      <div class="letter-actions">
+        <button type="button" id="btn-replay" class="save-image-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          <span>replay reveal</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+  <button
+    type="button"
+    id="btn-sound"
+    class="sound-toggle"
+    hidden
+    aria-label="Toggle music"
+    aria-pressed="true"
+    title="Mute music"
+  >
+    <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="23" y1="9" x2="17" y2="15" />
+      <line x1="17" y1="9" x2="23" y2="15" />
+    </svg>
+  </button>
+
+  <script src="app.js?v=17"></script>
+</body>
+</html>
