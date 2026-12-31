@@ -12,10 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <script>
-    if (/[#&]l=/.test(location.hash || '')) {
-      document.documentElement.classList.add('is-shared-link');
+    if (location.hash === '#write' || /[?&]write=1/.test(location.search || '')) {
+      document.documentElement.classList.add('is-writer');
     }
   </script>
 </head>
@@ -130,8 +130,8 @@
 
   <!-- Minimal top bar -->
   <header class="top-bar">
-    <span id="topbar-left" class="topbar-left">Write a letter</span>
-    <span id="topbar-right" class="topbar-right">Thu 31 Dec 11:22 PM</span>
+    <span id="topbar-left" class="topbar-left is-hidden">A letter for you</span>
+    <span id="topbar-right" class="topbar-right"></span>
   </header>
 
   <main class="stage">
@@ -291,8 +291,8 @@
       </div>
     </section>
 
-    <!-- VIEW 2: SEALED ENVELOPE / COUNTDOWN / 3-2-1 -->
-    <section id="view-envelope" class="view view-envelope" aria-label="Sealed letter countdown">
+    <!-- VIEW 2: SEALED ENVELOPE / COUNTDOWN / 3-2-1 (DEFAULT FIRST SCREEN) -->
+    <section id="view-envelope" class="view view-envelope is-active" aria-label="Sealed letter countdown">
       <div class="envelope-layout">
         <!-- Envelope artwork with prominent title centered just above -->
         <div class="envelope-stage">
@@ -302,7 +302,7 @@
               <span>A letter for</span>
               <span class="kicker-rule" aria-hidden="true"></span>
             </span>
-            <h2 id="recipient-name" class="envelope-recipient">Claire</h2>
+            <h2 id="recipient-name" class="envelope-recipient">you</h2>
           </div>
           <div class="seal-aura" aria-hidden="true"></div>
           <button
@@ -505,7 +505,7 @@
           </div>
 
           <!-- Mode B: Locked countdown -->
-          <div id="info-countdown" class="info-panel">
+          <div id="info-countdown" class="info-panel" hidden>
             <p class="countdown-eyebrow">countdown to midnight</p>
             <p id="countdown-timer" class="info-timer" aria-live="polite">00:00:41</p>
             <div class="timer-divider" aria-hidden="true"></div>
@@ -519,7 +519,7 @@
           </div>
 
           <!-- Mode D: Ready to open (post-midnight tap gate so music + ticks + firecrackers ALWAYS play!) -->
-          <div id="info-ready" class="info-panel" hidden>
+          <div id="info-ready" class="info-panel">
             <p class="countdown-eyebrow">midnight is here</p>
             <p class="ready-title">Your letter is ready</p>
             <div class="timer-divider" aria-hidden="true"></div>
@@ -608,6 +608,6 @@
     </svg>
   </button>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

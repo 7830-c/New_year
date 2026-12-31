@@ -225,9 +225,13 @@ body {
   opacity: 0.88;
 }
 
-/* Prevent any flash of composer form on shared #l= links before JS boots */
-html.is-shared-link #view-composer {
+/* Create form is completely hidden unless explicitly opened with ?write=1 or #write */
+#view-composer {
   display: none !important;
+}
+
+html.is-writer #view-composer {
+  display: flex !important;
 }
 
 /* ===========================

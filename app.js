@@ -700,7 +700,7 @@
     });
     if (btnSound) btnSound.hidden = name === 'composer';
     if (name === 'composer') {
-      document.documentElement.classList.remove('is-shared-link');
+      document.documentElement.classList.add('is-writer');
       pauseBgMusic();
       topbarLeft.textContent = 'Write a letter';
       topbarLeft.classList.remove('is-hidden');
@@ -1611,6 +1611,15 @@
     simOffsetMs = 0;
 
     const hash = window.location.hash || '';
+    const wantsWriter = hash === '#write' || /[?&]write=1/.test(window.location.search || '');
+    document.documentElement.classList.toggle('is-writer', wantsWriter);
+
+    if (wantsWriter) {
+      isSharedRecipient = false;
+      showView('composer');
+      return;
+    }
+
     const match = hash.match(/[#&]l=([^&]+)/);
 
     if (match) {
@@ -1665,8 +1674,17 @@
       // Ignore
     }
 
-    isSharedRecipient = false;
-    showView('composer');
+    // Fallback: never show the create form on bare root URLs — open the sealed envelope directly
+    currentLetter = { ...SAMPLE_LETTER };
+    currentLetterId = makeLetterId(currentLetter);
+    isSharedRecipient = true;
+    targetTimestamp = resolveUnlockTimestamp(currentLetter);
+    applyTheme(currentLetter.theme || 'emerald');
+    if (nowMs() >= targetTimestamp) {
+      openPostMidnightIntro();
+    } else {
+      openWaitingView();
+    }
   }
 
   // Init
