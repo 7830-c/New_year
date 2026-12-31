@@ -91,6 +91,7 @@
   let simOffsetMs = 0;
   let countdownInterval = null;
   let finalStageActive = false;
+  let isPostMidnightIntro = false;
   let lastFinalDigit = null;
   let revealTriggered = false;
   let revealTimeouts = [];
@@ -942,7 +943,9 @@
     if (revealTriggered || !currentLetter) return;
 
     const remaining = targetTimestamp - nowMs();
-    if (remaining <= 0) {
+    if (remaining <= 0 || isPostMidnightIntro) {
+      stopCountdownLoop();
+      revealTriggered = true;
       triggerMidnightReveal(false);
       return;
     }
@@ -962,6 +965,14 @@
       void teaseMessageEl.offsetWidth;
       teaseMessageEl.classList.add('is-pop');
     }
+  }
+
+  function openPostMidnightIntro() {
+    // Timer has already passed: show the sealed envelope with a quick 3-2-1 countdown -> Happy New Year 2027 -> letter
+    isPostMidnightIntro = true;
+    targetTimestamp = nowMs() + 3350;
+    simOffsetMs = 0;
+    openWaitingView();
   }
 
   function startTestMidnightCountdown() {
@@ -1486,6 +1497,7 @@
   function bootFromUrl() {
     stopCountdownLoop();
     resetEnvelopeVisuals();
+    isPostMidnightIntro = false;
     simOffsetMs = 0;
 
     const hash = window.location.hash || '';
@@ -1501,8 +1513,7 @@
         applyTheme(decoded.theme || 'emerald');
 
         if (nowMs() >= targetTimestamp) {
-          startFireworks(false);
-          openLetterView();
+          openPostMidnightIntro();
         } else {
           openWaitingView();
         }
@@ -1517,8 +1528,7 @@
       targetTimestamp = resolveUnlockTimestamp(currentLetter);
       applyTheme(currentLetter.theme || 'emerald');
       if (nowMs() >= targetTimestamp) {
-        startFireworks(false);
-        openLetterView();
+        openPostMidnightIntro();
       } else {
         openWaitingView();
       }
@@ -1535,8 +1545,7 @@
         targetTimestamp = resolveUnlockTimestamp(currentLetter);
         applyTheme(currentLetter.theme || 'emerald');
         if (nowMs() >= targetTimestamp) {
-          startFireworks(false);
-          openLetterView();
+          openPostMidnightIntro();
         } else {
           openWaitingView();
         }
